@@ -111,7 +111,6 @@ byId('profileForm').addEventListener('submit',async event=>{
  if(name.length<2||name.length>50||!/^[a-z][a-z0-9_]{2,23}$/.test(handle)||!['FIA','ACCA','BOTH'].includes(pathway)){
   status('Check your display name, username and study pathway.',true);return;
  }
- if(!byId('guidelines').checked){status('Please agree to the classroom guidelines before continuing.',true);return;}
  const button=byId('profileSave');button.disabled=true;
  status('Saving your student profile…');
  try{
@@ -119,16 +118,6 @@ byId('profileForm').addEventListener('submit',async event=>{
   const payload={user_id:user.id,display_name:name,handle,pathway,current_papers:papers,current_paper:papers[0]||'',bio:byId('bio').value.trim()};
   const {error}=await client.from('student_profiles').upsert(payload,{onConflict:'user_id'});
   if(error)throw error;
-  const {data:room,error:roomError}=await client.from('classrooms').select('id').eq('slug','ledgerpeer-commons').maybeSingle();
-  if(roomError)throw roomError;
-  if(room){
-   const {data:member,error:memberError}=await client.from('classroom_members').select('user_id').eq('classroom_id',room.id).eq('user_id',user.id).maybeSingle();
-   if(memberError)throw memberError;
-   if(!member){
-    const {error:joinError}=await client.from('classroom_members').insert({classroom_id:room.id,user_id:user.id});
-    if(joinError)console.warn('Classroom join pending:',joinError.message);
-   }
-  }
   status('Profile saved. Opening your workspace…');
   const requested=new URLSearchParams(location.search).get('next');
   const destination=PersonalHubAuth.safeDestination(requested);

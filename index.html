@@ -10,7 +10,7 @@
 <meta content="https://luqmanreader.github.io/marikitabelajar/" property="og:url"/>
 <meta content="https://luqmanreader.github.io/marikitabelajar/ledgerpeer-idle.png" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "LedgerPeer", "url": "https://luqmanreader.github.io/marikitabelajar/", "description": "LedgerPeer helps FIA and ACCA students review marked exam attempts, track revision progress, and plan study sessions in one focused workspace."}</script><link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase-config.js"></script><script src="auth.js?v=20261029-single-tab-shell1"></script><style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "LedgerPeer", "url": "https://luqmanreader.github.io/marikitabelajar/", "description": "LedgerPeer helps FIA and ACCA students review marked exam attempts, track revision progress, and plan study sessions in one focused workspace."}</script><link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase-config.js"></script><script src="auth.js?v=20261130-cleanup"></script><style>
 /* LEDGERPEER — VIBRANT NEOBRUTALISM / v2
    Typeface is copied from the original Revision Hub CSS:
    headings: Arial Black -> Helvetica Neue -> Impact
@@ -440,7 +440,7 @@ function show(next){clearLoginFields();mode=next;error.textContent='';notice.tex
 }
 async function submit(){error.textContent='';notice.textContent='';button.disabled=true;const label=button.textContent;button.textContent='Please wait…';try{
  if(mode==='login'){if(!email.value.trim()||!password.value)throw Error('Enter your email and password.');await A.login(email.value.trim(),password.value);clearLoginFields();return;}
- if(mode==='setpassword'){if(password.value.length<6)throw Error('Password must contain at least 6 characters.');if(password.value!==confirmInput.value)throw Error('Passwords do not match.');await A.updatePassword(password.value);recovering=false;await A.logout();notice.textContent='Password saved. Please log in.';show('login');notice.textContent='Password saved. Log in with your new password.';return;}
+ if(mode==='setpassword'){if(password.value.length<8)throw Error('Password must contain at least 8 characters.');if(password.value!==confirmInput.value)throw Error('Passwords do not match.');await A.updatePassword(password.value);recovering=false;await A.logout();notice.textContent='Password saved. Please log in.';show('login');notice.textContent='Password saved. Log in with your new password.';return;}
  if(mode==='verify'){
    if(!pendingEmail)throw Error('Your registration email is missing. Please sign up again.');
    const code=verifyCode.value.replace(/\s/g,'');

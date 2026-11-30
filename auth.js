@@ -115,7 +115,7 @@
      status('Auto-saved on device and cloud ✓');return true;
     }
     if(remoteChanged){
-     if(localChanged){conflicted=true;status('Saved locally · cloud conflict. Export a backup before changing devices.',true);return false;}
+     if(localChanged){flagConflict();return false;}
      applyData(remote);lastSaved=snapshot();lastCloud=remote;
      setMeta(BASELINE,digest(remote));removeMeta(DIRTY);
      status('Newer cloud data loaded · refresh to see changes');
@@ -134,6 +134,68 @@
    finally{saving=false;}
   })();
   return activeSync;
+ }
+ function flagConflict(){
+  conflicted=true;
+  status('Saved on this device · cloud backup paused until you choose which copy to keep.',true);
+  if(document.body)showConflictChoice();
+  else document.addEventListener('DOMContentLoaded',showConflictChoice,{once:true});
+ }
+ function showConflictChoice(){
+  if(!conflicted||document.getElementById('rhConflict'))return;
+  const box=document.createElement('div');
+  box.id='rhConflict';box.setAttribute('role','alertdialog');box.setAttribute('aria-label','Sync conflict');
+  box.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:100000;width:min(460px,calc(100vw - 28px));box-sizing:border-box;padding:16px;border:3px solid #111;background:#fff;color:#111;box-shadow:5px 5px 0 #111;font:700 13px/1.55 ui-monospace,monospace';
+  const text=document.createElement('p');
+  text.textContent='This device and the cloud both have changes. Choose which copy to keep. A backup file with both copies downloads first.';
+  text.style.margin='0 0 12px';box.append(text);
+  for(const [label,choice] of [['Keep this device','device'],['Use cloud copy','cloud']]){
+   const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.style.cssText='margin:0 8px 6px 0;padding:10px 13px;border:2px solid #111;background:#ffcf24;color:#111;font:900 12px ui-monospace,monospace;cursor:pointer';
+   b.onclick=()=>{
+    if(!window.confirm(label+'? The other copy will be replaced.'))return;
+    for(const x of box.querySelectorAll('button'))x.disabled=true;
+    resolveConflict(choice).catch(e=>{
+     for(const x of box.querySelectorAll('button'))x.disabled=false;
+     text.textContent='Could not finish: '+(e?.message||e)+' Nothing was chosen yet. Please try again.';
+    });
+   };
+   box.append(b);
+  }
+  document.body.append(box);
+  // Protected pages stay hidden until ready; this panel must remain visible.
+  box.style.visibility='visible';
+ }
+ function downloadBackup(device,cloud){
+  const blob=new Blob([JSON.stringify({savedAt:new Date().toISOString(),device,cloud},null,2)],{type:'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download='ledgerpeer-sync-backup-'+Date.now()+'.json';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+ }
+ async function resolveConflict(choice){
+  if(!conflicted||!user)return false;
+  if(choice!=='device'&&choice!=='cloud')throw Error('Unknown choice.');
+  const remote=await fetchCloud();
+  const local=snapshot();
+  if(!remote&&choice==='cloud')throw Error('No cloud copy was found.');
+  downloadBackup(local,remote);
+  let kept=remote;
+  if(choice==='device'){
+   const {error}=await client.from('user_documents').upsert({user_id:user.id,document_key:'revision_hub_local_storage_v1',payload:{data:local}},{onConflict:'user_id,document_key'});
+   if(error)throw error;
+   const verified=await fetchCloud();
+   if(!verified||!sameData(verified,local))throw Error('Cloud verification failed.');
+   kept=verified;
+  }else applyData(remote);
+  lastCloud=kept;lastSaved=choice==='device'?local:snapshot();
+  setMeta(BASELINE,digest(kept));
+  if(sameData(snapshot(),kept))removeMeta(DIRTY);
+  conflicted=false;
+  document.getElementById('rhConflict')?.remove();
+  status('Auto-saved on device and cloud ✓');
+  if(choice==='cloud')location.reload();
+  return true;
  }
  async function hydrate(){
   await loadUser();
@@ -165,8 +227,7 @@
    // If both sides changed since the last confirmed cloud backup, pause cloud
    // writes rather than silently discarding either version.
    if(localDirty&&oldBaseline&&oldBaseline!==cloudFingerprint){
-    conflicted=true;
-    status('Saved on device · another device changed cloud data. Export a backup before resolving.',true);
+    flagConflict();
    }else{
     setMeta(DIRTY,user.id);
     status('Unsynced work preserved on this device · automatic cloud backup pending');
@@ -290,8 +351,8 @@
  async function ready(){
   try{
    await hydrate();start();
-   // Account onboarding gate. Website-only routing is complemented by
-   // Supabase RLS: unprofiled accounts cannot join or read classroom content.
+   // Account onboarding gate.
+   // Signed-in accounts without a profile are sent to profile setup first.
    if(!/\/profile\.html$/i.test(location.pathname)){
     const {data,error}=await client.from('student_profiles').select('user_id').eq('user_id',user.id).maybeSingle();
     if(error)throw error;
