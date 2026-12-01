@@ -180,7 +180,7 @@
   }
  }
  function safeDestination(raw){
-  const allowed=new Set(['profile.html','hub.html','study.html','study-planner.html','study-planner-3d.html','calendar.html','tymbaflex-bridge.html','tymbaflex-revision.html','add-exam.html']);
+  const allowed=new Set(['profile.html','hub.html','notes.html','study.html','study-planner.html','study-planner-3d.html','calendar.html','tymbaflex-bridge.html','tymbaflex-revision.html','add-exam.html']);
   const target=String(raw||'').trim();
   return allowed.has(target)?target:null;
  }

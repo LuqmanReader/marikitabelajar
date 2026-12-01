@@ -10,10 +10,11 @@ assert.match(html,/TYMBAFLEX.*REVISION/si,'TYMBAFlex revision has its own page')
 assert.match(hub,/id="tymbaflexPanel" class="lp-connected-revision"/,'TYMBAFlex is folded into My Revision');
 assert.match(hub,/tymbaflex-revision\.html\?embedded=1/,'Revision Hub embeds connected dashboard');
 const primaryCards=[...home.matchAll(/<a class="workspace-card ([^"]+)" href="([^"]+)">/g)];
-assert.equal(primaryCards.length,2,'Homepage workspace must expose two focused study actions');
+assert.equal(primaryCards.length,3,'Homepage workspace exposes Revision, Plan and Notes');
+assert.match(home,/class="workspace-card notes-card" href="notes\.html"/,'Notes Library is reachable from the student home');
 assert.match(home,/class="workspace-card revision-card" href="hub\.html"/,'Revision Dashboard remains directly accessible');
 assert.match(home,/class="workspace-card planner-card" href="study\.html"/,'Study Plan and Calendar are combined');
-assert.doesNotMatch(home,/href="(?:quiz|notes|classroom|ai-tutor)\.html/,'Removed study tools cannot remain homepage links');
+assert.doesNotMatch(home,/href="(?:quiz|classroom|ai-tutor)\.html/,'Removed study tools cannot remain homepage links');
 assert.match(home,/\.workspace-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,'Desktop workspace uses compact two-column layout');
 assert.match(home,/workspace-grid\{grid-template-columns:1fr;gap:14px\}/,'Mobile workspace stacks the primary tools');
 assert.match(html,/href="study\.html"/,'TYMBAFlex revision links back to consolidated study planning');

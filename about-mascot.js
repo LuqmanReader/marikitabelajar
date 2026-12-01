@@ -13,11 +13,11 @@
   const soundNote = document.getElementById('soundNote');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const assets = {
-    wave: ['ledgerpeer-wave.png', 'LedgerPeer mascot waving'],
-    explain: ['ledgerpeer-explain.png', 'LedgerPeer mascot explaining a lesson'],
-    study: ['ledgerpeer-study.png', 'LedgerPeer mascot studying'],
-    idle: ['ledgerpeer-idle.png', 'LedgerPeer mascot standing cheerfully'],
-    celebrate: ['ledgerpeer-celebrate.png', 'LedgerPeer mascot celebrating']
+    wave: ['ledgerpeer-wave.webp', 'LedgerPeer mascot waving'],
+    explain: ['ledgerpeer-explain.webp', 'LedgerPeer mascot explaining a lesson'],
+    study: ['ledgerpeer-study.webp', 'LedgerPeer mascot studying'],
+    idle: ['ledgerpeer-idle.webp', 'LedgerPeer mascot standing cheerfully'],
+    celebrate: ['ledgerpeer-celebrate.webp', 'LedgerPeer mascot celebrating']
   };
   // Short, playful messages distinct from the chapter narration.
   const cheers = [

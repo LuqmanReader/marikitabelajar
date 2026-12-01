@@ -10,7 +10,7 @@
 <meta content="https://luqmanreader.github.io/marikitabelajar/" property="og:url"/>
 <meta content="https://luqmanreader.github.io/marikitabelajar/ledgerpeer-idle.png" property="og:image"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "LedgerPeer", "url": "https://luqmanreader.github.io/marikitabelajar/", "description": "LedgerPeer helps FIA and ACCA students review marked exam attempts, track revision progress, and plan study sessions in one focused workspace."}</script><link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="supabase-config.js"></script><script src="auth.js?v=20261029-single-tab-shell1"></script><style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "LedgerPeer", "url": "https://luqmanreader.github.io/marikitabelajar/", "description": "LedgerPeer helps FIA and ACCA students review marked exam attempts, track revision progress, and plan study sessions in one focused workspace."}</script><link href="favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="apple-touch-icon.png" rel="apple-touch-icon"/><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script><script src="supabase-config.js"></script><script src="auth.js?v=20261029-single-tab-shell1"></script><link href="study-dashboard.css?v=20261201-1" rel="stylesheet"/><script defer src="subject-catalog.js"></script><script defer src="acca-published-data.js?v=20261013-online-25-syllabi"></script><script defer src="syllabus-catalog.js?v=20261013-online-25-syllabi"></script><script defer src="exam-model.js?v=20261105-edit-attempt-v1"></script><script defer src="chapter-analysis.js?v=20261013-online-25-syllabi"></script><script defer src="study-focus.js?v=20261201-1"></script><script defer src="study-dashboard.js?v=20261201-1"></script><style>
 /* LEDGERPEER — VIBRANT NEOBRUTALISM / v2
    Typeface is copied from the original Revision Hub CSS:
    headings: Arial Black -> Helvetica Neue -> Impact
@@ -191,6 +191,7 @@ button:disabled{opacity:.6;cursor:wait}
 .quick-links .go:nth-child(2){background:var(--orange)}
 .quick-links .go:nth-child(3){background:var(--green)}
 footer{font-size:11px;text-align:center;text-transform:uppercase;font-weight:900;letter-spacing:.04em;margin-top:5px;color:var(--grey)}
+#access > footer{color:var(--ink)}
 @media(min-width:900px){.wrap{gap:28px;padding-top:38px}}
 @media(max-width:740px){
   .wrap{width:min(100% - 28px,600px);gap:20px;padding-top:19px}
@@ -367,7 +368,7 @@ body.lp-workspace-ready .header-actions .quiet-link{display:none}
 
 
 
-<div aria-hidden="true" class="intro-companion"><img alt="" decoding="async" height="989" src="ledgerpeer-wave.png" width="1591"/><span class="intro-companion-bubble">HEY! I’LL SHOW YOU AROUND ✳</span></div></section>
+<div aria-hidden="true" class="intro-companion"><img alt="" decoding="async" height="622" src="ledgerpeer-wave.webp" width="1000"/><span class="intro-companion-bubble">HEY! I’LL SHOW YOU AROUND ✳</span></div></section>
 
 <section aria-label="Explore LedgerPeer's features with its mascot" class="story" id="story">
 <div class="mascot-column">
@@ -378,14 +379,14 @@ body.lp-workspace-ready .header-actions .quiet-link{display:none}
 <span class="bubble-caption" id="bubbleCaption">SAY HELLO</span>
 <p id="mascotSpeech">Hey! Welcome to LedgerPeer. I'll show you around.</p>
 </div>
-<img alt="LedgerPeer's friendly balance-scale mascot waving" class="mascot-img" fetchpriority="high" height="989" id="mascotPose" src="ledgerpeer-wave.png" width="1591"/>
+<img alt="LedgerPeer's friendly balance-scale mascot waving" class="mascot-img" fetchpriority="high" height="622" id="mascotPose" src="ledgerpeer-wave.webp" width="1000"/>
 <span aria-hidden="true" class="doodle doodle-1">✳</span><span aria-hidden="true" class="doodle doodle-2">★</span>
 </div>
 <div class="mascot-controls">
 <button class="control-btn" id="listenBtn" type="button"><span aria-hidden="true">♫</span> <span id="listenLabel">HEAR THIS PART</span></button>
 <a class="control-btn secondary" href="#chapter-1">↺ RESTART</a>
 </div>
-<div aria-label="Story progress" class="story-progress"><span id="storyProgressBar"></span></div>
+<div aria-label="Story progress" class="story-progress" role="group"><span id="storyProgressBar"></span></div>
 <p class="sound-note" id="soundNote">The mascot follows your scroll. Sound is optional.</p>
 </div>
 </div>
@@ -404,7 +405,7 @@ body.lp-workspace-ready .header-actions .quiet-link{display:none}
 <span class="chapter-foot">REVIEW → PLAN → REPEAT </span>
 </section>
 </div>
-</section><section aria-label="Student access" class="portal-zone"><div class="portal-heading"><div><span class="pill">STUDENT ACCESS</span><h2>YOUR SPACE STARTS HERE.</h2></div><p>Go straight to your revision results or study schedule.</p></div><main class="wrap" id="access"><section class="lockbox" hidden="" id="authView"><span class="locktag">Student account · Self-registration</span><h2 id="authTitle">Student Log In</h2><div class="auth-tabs" id="authTabs"><button class="active" id="loginTab" type="button">Log In</button><button id="signupTab" type="button">Sign Up</button></div><p id="authCopy"></p><label class="field-label" for="email">Email address</label><input autocomplete="off" id="email" placeholder="Student email address" required="" type="email"/><label class="field-label" for="password">Password</label><input autocomplete="off" id="password" placeholder="Password" type="password"/><label class="field-label" for="confirm" id="confirmLabel" hidden>Confirm password</label><input autocomplete="new-password" hidden="" id="confirm" placeholder="Confirm password" type="password"/><label class="field-label" for="verifyCode" id="verifyLabel" hidden>8-digit verification code</label><input id="verifyCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" placeholder="Enter 8-digit code" hidden/><button class="btn" id="authButton">Log In →</button><div class="auth-links"><button class="auth-link" id="forgotButton" type="button">Forgot password?</button><button class="auth-link" hidden="" id="resendCodeButton" type="button">Resend verification code</button><button class="auth-link" hidden="" id="backButton" type="button">← Back to log in</button></div><p class="notice" id="notice" role="status"></p><div class="error" id="error" role="alert"></div></section>
+</section><section aria-label="Student access" class="portal-zone"><div class="portal-heading"><div><span class="pill">STUDENT ACCESS</span><h2>YOUR SPACE STARTS HERE.</h2></div><p>Go straight to your revision results or study schedule.</p></div><div class="wrap" id="access"><section class="lockbox" hidden="" id="authView"><span class="locktag">Student account · Self-registration</span><h2 id="authTitle">Student Log In</h2><div class="auth-tabs" id="authTabs"><button class="active" id="loginTab" type="button">Log In</button><button id="signupTab" type="button">Sign Up</button></div><p id="authCopy"></p><label class="field-label" for="email">Email address</label><input autocomplete="email" id="email" placeholder="Student email address" required="" type="email"/><label class="field-label" for="password">Password</label><input autocomplete="current-password" id="password" placeholder="Password" type="password"/><label class="field-label" for="confirm" id="confirmLabel" hidden>Confirm password</label><input autocomplete="new-password" hidden="" id="confirm" placeholder="Confirm password" type="password"/><label class="field-label" for="verifyCode" id="verifyLabel" hidden>8-digit verification code</label><input id="verifyCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" placeholder="Enter 8-digit code" hidden/><button class="btn" id="authButton">Log In →</button><div class="auth-links"><button class="auth-link" id="forgotButton" type="button">Forgot password?</button><button class="auth-link" hidden="" id="resendCodeButton" type="button">Resend verification code</button><button class="auth-link" hidden="" id="backButton" type="button">← Back to log in</button></div><p class="notice" id="notice" role="status"></p><div class="error" id="error" role="alert"></div></section>
 <section hidden="" id="hubView" aria-label="Student workspace">
   <div class="workspace-head">
     <div class="workspace-welcome"><span class="workspace-overline">MY LEDGERPEER · STUDENT WORKSPACE</span>
@@ -416,11 +417,13 @@ body.lp-workspace-ready .header-actions .quiet-link{display:none}
     <div><span class="workspace-overline">START HERE</span><strong>Finished a mock or progress test?</strong><p>Import your marked HTML review and understand what to work on next.</p></div>
     <a class="workspace-start-link" href="add-exam.html">ADD EXAM ATTEMPT →</a>
   </div>
-  <nav class="workspace-grid" aria-label="Main student tools">
+  <div class="lp-today" id="lpToday"></div>
+  <nav class="workspace-grid three" aria-label="Main student tools">
     <a class="workspace-card revision-card" href="hub.html"><span class="workspace-label">01 · REVIEW</span><h3>MY REVISION</h3><p>Debrief exam attempts, check mistakes, track topic progress and review connected TYMBAFlex results.</p><span class="workspace-open">OPEN REVISION →</span></a>
     <a class="workspace-card planner-card" href="study.html"><span class="workspace-label">02 · PLAN</span><h3>STUDY PLAN &amp; CALENDAR</h3><p>Schedule revision, manage dates, log sessions and track your study consistency.</p><span class="workspace-open">OPEN PLANNER →</span></a>
+    <a class="workspace-card notes-card" href="notes.html"><span class="workspace-label">03 · LEARN</span><h3>NOTES LIBRARY</h3><p>Read original FIA and ACCA chapter notes by paper and syllabus topic, with worked examples and self-checks.</p><span class="workspace-open">OPEN NOTES →</span></a>
   </nav>
-</section><footer>LedgerPeer · Cloud-backed student accounts</footer></main></section></main><footer class="site-footer"><span>© LEDGERPEER · STUDENT WORKSPACE</span><a href="#top">BACK TO HOME ↗</a><span>MADE TO MAKE PROGRESS VISIBLE.</span></footer><script>
+</section><footer>LedgerPeer · Cloud-backed student accounts</footer></div></section></main><footer class="site-footer"><span>© LEDGERPEER · STUDENT WORKSPACE</span><a href="#top">BACK TO HOME ↗</a><span>MADE TO MAKE PROGRESS VISIBLE.</span></footer><script>
 const incomingAuthCallback=location.href;
  const A=PersonalHubAuth,authView=document.getElementById('authView'),hubView=document.getElementById('hubView'),error=document.getElementById('error');
 const password=document.getElementById('password'),email=document.getElementById('email'),button=document.getElementById('authButton'),confirmInput=document.getElementById('confirm'),notice=document.getElementById('notice');

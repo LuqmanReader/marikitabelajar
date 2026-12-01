@@ -1,0 +1,33 @@
+/* LedgerPeer signed-in home: "Today" summary and focus topics. */
+#hubView .lp-today{margin:0 0 22px;display:grid;gap:16px}
+#hubView .lp-today-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#hubView .lp-tile{background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+#hubView .lp-tile-label{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+#hubView .lp-tile-main{font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;font-weight:900;font-size:clamp(20px,2.2vw,28px);line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
+#hubView .lp-tile-sub{font-size:12px;font-weight:700;margin:0;overflow-wrap:anywhere}
+#hubView .lp-tile ul{margin:2px 0 0;padding-left:18px;font-size:12px;font-weight:700}
+#hubView .lp-tile a.lp-link,#hubView .lp-focus a.lp-link{margin-top:auto;font-size:11px;font-weight:900;color:#111;text-transform:uppercase;letter-spacing:.04em}
+#hubView .lp-tile.exam{background:#ffe08a}#hubView .lp-tile.attempt{background:#d7f5e5}#hubView .lp-tile.plan{background:#e3e9ff}
+#hubView .lp-focus{background:#fff;border:3px solid #111;box-shadow:4px 4px 0 #111;padding:16px 18px}
+#hubView .lp-focus-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#hubView .lp-focus-head h3{margin:0;font-size:clamp(18px,2vw,24px)}
+#hubView .lp-focus-head p{margin:0;font-size:12px;font-weight:700}
+#hubView .lp-focus ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#hubView .lp-focus li{border:2px solid #111;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:#fffaf0}
+#hubView .lp-focus-name{font-weight:900;font-size:13px;overflow-wrap:anywhere}
+#hubView .lp-focus-meta{font-size:11px;font-weight:700}
+#hubView .lp-bar{grid-column:1/-1;height:8px;border:2px solid #111;background:#fff}
+#hubView .lp-bar span{display:block;height:100%;background:#ff5046}
+#hubView .lp-bar.mid span{background:#ffcf24}
+#hubView .lp-focus-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#hubView .lp-focus-actions a,#hubView .lp-focus-actions button{font:900 11px/1.2 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;border:2px solid #111;background:#fff;color:#111;padding:8px 10px;min-height:36px;box-shadow:2px 2px 0 #111;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+#hubView .lp-focus-actions button{background:#36d98b}
+#hubView .lp-focus-actions button[disabled]{background:#eee;cursor:default;box-shadow:none}
+#hubView .lp-empty{font-size:12px;font-weight:700;margin:0}
+#hubView .workspace-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hubView .notes-card{background:#ffe8a3}
+@media(max-width:860px){
+ #hubView .lp-today-grid,#hubView .workspace-grid.three{grid-template-columns:1fr}
+ #hubView .lp-focus li{grid-template-columns:1fr}
+ #hubView .lp-focus-actions{justify-content:flex-start}
+}
