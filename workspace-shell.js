@@ -6,7 +6,7 @@
 const frame=document.getElementById('lpContentFrame');
 if(!frame)return;
 const names=new Set([
- 'index.html','hub.html','study.html','profile.html','study-planner.html',
+ 'index.html','hub.html','study.html','profile.html','study-planner.html','notes.html',
  'study-planner-3d.html','calendar.html','tymbaflex-revision.html',
  'tymbaflex-bridge.html','view.html','add-exam.html',
  'quant-model.html','about.html','financial-dashboard.html','financial-manager.html'
@@ -49,7 +49,7 @@ document.getElementById('lpShellBack').addEventListener('click',()=>{
 });
 function changeTitle(file){
  const labels={
-  'index.html':'HOME','hub.html':'REVISION DASHBOARD','study.html':'STUDY PLAN & CALENDAR',
+  'index.html':'HOME','notes.html':'NOTES LIBRARY','hub.html':'REVISION DASHBOARD','study.html':'STUDY PLAN & CALENDAR',
   'study-planner.html':'STUDY PLANNER','study-planner-3d.html':'STUDY PLANNER','calendar.html':'CALENDAR',
   'tymbaflex-revision.html':'TYMBAFLEX REVISION','tymbaflex-bridge.html':'TYMBAFLEX BRIDGE',
   'profile.html':'STUDENT PROFILE','view.html':'ATTEMPT REVIEW',

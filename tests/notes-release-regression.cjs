@@ -14,7 +14,7 @@ const renderer=fs.readFileSync('notes-visual-all.js','utf8');
 assert.equal(manifest.build,build);
 assert(html.includes('window.LedgerNotesDocumentBuild="'+build+'"'));
 assert(html.includes('notes-visual-all.js?v=20261101beta1'));
-assert(html.includes('notes-page.js?v=20261101beta1'));
+assert(html.includes('notes-page.js?v=20261201-library1'));
 assert(html.includes('notes-2026-27-outcome-addenda.js?v=20261031outcomes25'));
 assert(html.includes('COMMUNITY BETA · 1 NOV 2026'));
 assert(html.includes('Not ACCA-certified, approved or endorsed.'));
@@ -31,7 +31,7 @@ assert(html.indexOf('notes-2026-ifrs18-addenda.js')<html.indexOf('notes-page.js'
 assert(html.indexOf('notes-2026-27-outcome-addenda.js')<html.indexOf('notes-page.js'));
 
 assert(html.includes('notes-build.js?v=20261031chapters11'));
-assert(html.includes('notes.css?v=20261101typography2'));
+assert(html.includes('notes.css?v=20261201-library1'));
 assert(renderer.includes("root.LedgerNotesVisualBuild='"+build+"'"));
 assert(page.includes("root.LedgerNotesVisualBuild!=='"+build+"'"));
 assert(!renderer.includes("function connector(svg,"));

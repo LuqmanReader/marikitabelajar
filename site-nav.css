@@ -10,3 +10,17 @@
 /* Shared secondary-page back navigation: visible before page content. */
 .back-navigation-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:4px 0 22px}
 @media(max-width:680px){.site-back{font-size:11px!important;min-height:44px}.back-navigation-row{margin:4px 0 17px}}
+
+/* Shared app navigation (site-nav.js) */
+.lp-appnav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:10px clamp(12px,3vw,28px);background:#111;color:#fff;font:900 12px/1.2 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.04em;position:relative;z-index:50}
+.lp-appnav a{color:#fff;text-decoration:none}
+.lp-appnav-brand{font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;font-size:16px;letter-spacing:-.02em}
+.lp-appnav-brand span{color:#FFCF24}
+.lp-appnav-links{display:flex;flex-wrap:wrap;gap:4px}
+.lp-appnav-links a{padding:9px 11px;min-height:40px;display:inline-flex;align-items:center;border:2px solid transparent}
+.lp-appnav-links a:hover{border-color:#fff}
+.lp-appnav-links a[aria-current="page"]{background:#FFCF24;color:#111}
+.lp-appnav-links a.lp-appnav-cta{background:#36D98B;color:#111}
+.lp-appnav a:focus-visible{outline:3px solid #FFCF24;outline-offset:2px}
+@media(max-width:560px){.lp-appnav{justify-content:center}.lp-appnav-brand{display:none}.lp-appnav-links{justify-content:center}.lp-appnav-links a{padding:8px 8px;font-size:11px}}
+@media print{.lp-appnav{display:none}}

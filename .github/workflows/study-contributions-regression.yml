@@ -8,6 +8,9 @@ on:
       - 'study-planner-3d.html'
       - 'study-planner-page.js'
       - 'productivity-core.js'
+      - 'study-focus.js'
+      - 'chapter-analysis.js'
+      - 'tests/study-focus-regression.js'
       - 'tests/study-contributions-regression.js'
       - 'tests/study-planner-sessions-regression.js'
       - '.github/workflows/study-contributions-regression.yml'
@@ -19,6 +22,9 @@ on:
       - 'study-planner-3d.html'
       - 'study-planner-page.js'
       - 'productivity-core.js'
+      - 'study-focus.js'
+      - 'chapter-analysis.js'
+      - 'tests/study-focus-regression.js'
       - 'tests/study-contributions-regression.js'
       - 'tests/study-planner-sessions-regression.js'
   workflow_dispatch:
@@ -37,7 +43,12 @@ jobs:
           node --check study-contributions.js
           node --check study-planner-page.js
           node --check productivity-core.js
+          node --check study-focus.js
+          node --check study-dashboard.js
+          node --check site-nav.js
       - name: Run study contribution regression
         run: node tests/study-contributions-regression.js
       - name: Run Study Planner session deletion regression
         run: node tests/study-planner-sessions-regression.js
+      - name: Run study focus regression
+        run: node tests/study-focus-regression.js
