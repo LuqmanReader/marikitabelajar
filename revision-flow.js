@@ -41,7 +41,7 @@
     return (hash>>>0).toString(16);
   }
   function parse(raw){
-    var text=String(raw||'').replace(/^\\uFEFF/,'').trim();
+    var text=String(raw||'').replace(/^\uFEFF/,'').trim();
     if(!text)throw new Error('The response field is empty. Paste the complete AI response first.');
     function valid(value){
       try{var parsed=JSON.parse(value);return parsed&&typeof parsed==='object'?parsed:null;}
@@ -50,7 +50,7 @@
     var direct=valid(text);
     if(direct)return direct;
     // Accept JSON code fences even when ChatGPT adds prose around them.
-    var fence=/```(?:json)?\\s*([\\s\\S]*?)```/gi,match;
+    var fence=/```(?:json)?\s*([\s\S]*?)```/gi,match;
     while((match=fence.exec(text))){var fenced=valid(match[1].trim());if(fenced)return fenced;}
     // Find a balanced JSON object/array embedded in explanatory prose.
     // Braces inside quoted strings are ignored, including escaped quotes.
@@ -60,7 +60,7 @@
       for(var i=start;i<text.length;i++){
         var ch=text[i];
         if(inString){
-          if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch==='"')inString=false;
+          if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')inString=false;
           continue;
         }
         if(ch==='"'){inString=true;continue;}
