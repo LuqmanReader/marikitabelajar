@@ -63,6 +63,7 @@ jobs:
           node tests/pdf-html-first-regression.cjs
           node tests/debrief-ux-regression.cjs
           node tests/debrief-responsive-browser.cjs
+          node tests/debrief-json-repair.cjs
       - name: Test image export and exact answer highlighting
         run: node tests/debrief-image-answer-regression.js
       - name: Test FIA/ACCA PDF attempt import formats
