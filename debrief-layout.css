@@ -121,3 +121,9 @@ html[data-lp-page="review"] .wrap{
 @media(prefers-reduced-motion:reduce){
   .review-primary .chevron,.review-jump-nav button{transition:none!important}
 }
+/* Four review tabs: 2 x 2 on phones so no label is clipped. */
+@media(max-width:520px){
+  .review-side-tabs{display:grid;grid-template-columns:1fr 1fr}
+  .review-side-tab:nth-child(2n){border-right:0}
+  .review-side-tab:nth-child(-n+2){border-bottom:2px solid #111}
+}

@@ -1,4 +1,4 @@
-/* LedgerPeer Correction Builder (Revision Dashboard).
+/* LedgerPeer Correction Builder (inside each debriefed exam, view.html).
    Turns the wrong answers of one saved attempt into a PDF correction report,
    pairing each wrong question with its personal-hub-debrief-v2 debrief.
    Wrong = graded incorrect AND the student's answer is evidenced (answered,
@@ -31,13 +31,17 @@
   if(text!=null)x.textContent=text;
   return x;
  }
- function mount(host){
+ // opts.meta + opts.questions: build for that one attempt (the exam's own debrief page).
+ // Without them, a picker lists every saved attempt.
+ function mount(host,opts){
+  opts=opts||{};
   const E=root.LedgerPeerCorrectionPDF;
   if(!host)return;
   if(!E){host.textContent='The correction builder could not load. Refresh the page and try again.';return;}
-  const list=attempts();
+  const fixed=!!(opts.meta&&Array.isArray(opts.questions));
+  const list=fixed?[opts.meta]:attempts();
   host.replaceChildren();
-  host.appendChild(el('p',{class:'cb-intro'},'Pick an attempt and get a tidy PDF with every wrong answer next to its debrief: topic, reasoning, calculation, justification and what to practise next. ✍️'));
+  host.appendChild(el('p',{class:'cb-intro'},fixed?'Done with your debrief? Download a tidy PDF of every wrong answer in this exam next to its debrief: topic, reasoning, calculation, justification and what to practise next. ✍️':'Pick an attempt and get a tidy PDF with every wrong answer next to its debrief: topic, reasoning, calculation, justification and what to practise next. ✍️'));
   if(!list.length){
    host.appendChild(el('p',{class:'cb-empty'},'No saved attempts yet. Add an attempt first, then come back to build your correction report. 🌱'));
    return;
@@ -46,7 +50,7 @@
   const pickWrap=el('label',{class:'cb-field'});pickWrap.appendChild(el('span',null,'ATTEMPT'));
   const pick=el('select',{id:'cbAttempt'});
   list.slice().reverse().forEach(m=>{const o=el('option',{value:m.id},label(m));pick.appendChild(o);});
-  pickWrap.appendChild(pick);form.appendChild(pickWrap);
+  pickWrap.appendChild(pick);if(!fixed)form.appendChild(pickWrap);
   const orderWrap=el('label',{class:'cb-field'});orderWrap.appendChild(el('span',null,'ORDER'));
   const order=el('select',{id:'cbOrder'});
   [['qno','Question number'],['chapter','Group by syllabus topic']].forEach(([v,t])=>order.appendChild(el('option',{value:v},t)));
@@ -66,6 +70,7 @@
   let meta=null,questions=[],overlay=null;
   function load(){
    meta=list.find(m=>m.id===pick.value)||null;overlay=null;file.value='';result.textContent='';
+   if(fixed){questions=opts.questions;refresh();return;}
    try{questions=JSON.parse(root.localStorage.getItem('tymba_exam_data:'+pick.value)||'[]');if(!Array.isArray(questions))questions=[];}
    catch(e){questions=[];result.textContent='Could not read this attempt: '+e.message;}
    refresh();
