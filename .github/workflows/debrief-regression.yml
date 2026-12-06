@@ -17,6 +17,7 @@ on:
       - 'universal-*-reader.js'
       - 'universal-pdf-document.js'
       - 'correction-pdf.js'
+      - 'correction-builder.js'
       - 'answer-option-match.js'
       - 'pdf-topic-suggestions.js'
       - 'view.html'
@@ -79,5 +80,6 @@ jobs:
         run: |
           npm install --no-save --package-lock=false --ignore-scripts pdf-lib@1.17.1
           node tests/correction-pdf-regression.cjs
+          node tests/correction-builder-regression.cjs
       - name: Test email confirmation and callback safety
         run: node tests/email-confirmation-regression.js
