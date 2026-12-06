@@ -41,7 +41,7 @@
   const fixed=!!(opts.meta&&Array.isArray(opts.questions));
   const list=fixed?[opts.meta]:attempts();
   host.replaceChildren();
-  host.appendChild(el('p',{class:'cb-intro'},fixed?'Done with your debrief? Download a tidy PDF of every wrong answer in this exam next to its debrief: topic, reasoning, calculation, justification and what to practise next. ✍️':'Pick an attempt and get a tidy PDF with every wrong answer next to its debrief: topic, reasoning, calculation, justification and what to practise next. ✍️'));
+  host.appendChild(el('p',{class:'cb-intro'},fixed?'Done with your debrief? Download a tidy PDF of every wrong answer in this exam next to its debrief: topic, explanation, full calculation and what to practise next. ✍️':'Pick an attempt and get a tidy PDF with every wrong answer next to its debrief: topic, explanation, full calculation and what to practise next. ✍️'));
   if(!list.length){
    host.appendChild(el('p',{class:'cb-empty'},'No saved attempts yet. Add an attempt first, then come back to build your correction report. 🌱'));
    return;
