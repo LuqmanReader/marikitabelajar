@@ -61,4 +61,19 @@ assert(prompt.includes('Question 1 about the trial balance.'));
 assert(prompt.includes('each once: [1,2]'));
 assert(prompt.lastIndexOf('OUTPUT FORMAT')>prompt.lastIndexOf('QUESTION DATA:'),'Output rules come last');
 assert(prompt.includes('"attempt_signature":"'+F.signature(questions)+'"'),'Template carries the full-attempt signature');
+// 9. Thin or placeholder teaching is flagged so it is asked for again, never silently accepted as done.
+const numericQ={qno:9,qtext:'<p>Opening inventory $12,400, purchases $56,000, closing inventory $9,800. What is cost of sales?</p>',options:[],correct_answer:'$58,600'};
+const thinIssues=F.quality({...numericQ,reasoning:'See above.',calculation:'Not applicable',justification:'Correct.',focus:'Revise.'});
+for(const k of ['reasoning is a placeholder','calculation has no working','justification is too short','practice focus is too vague'])assert(thinIssues.includes(k),'missing issue '+k);
+const rich={...numericQ,
+ reasoning:'Cost of sales matches the cost of goods sold against revenue. Start from opening inventory, add purchases for the period, then deduct closing inventory still held at the year end.',
+ calculation:'Opening inventory 12,400\n+ Purchases 56,000\n- Closing inventory 9,800\n= Cost of sales 58,600',
+ justification:'$58,600 is right because closing inventory is deducted, not added. Adding it gives $78,200, and ignoring opening inventory gives $46,200, which are the two traps.',
+ focus:'Do five cost of sales workings with inventory adjustments.'};
+assert.deepEqual(Array.from(F.quality(rich)),[]);
+r=F.review(full,questions,meta);
+assert(r.warnings.some(x=>/too thin to revise from: Q1/.test(x)),'Thin answers are reported on import');
+const fullPrompt=F.prompt(meta,questions,topics,questions);
+assert(fullPrompt.includes('TEACHING STANDARD')&&fullPrompt.includes('Never shorten explanations'),'Prompt asks for full teaching detail');
+assert(!/up to \d+ words/.test(fullPrompt),'No word caps on teaching fields');
 console.log('PASS: forgiving debrief JSON import (fences, smart quotes, commas, truncation, batches) with grading rules intact.');

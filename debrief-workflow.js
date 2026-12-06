@@ -10,7 +10,7 @@
   const allowed=catalog(meta);
   const matched=allowed.some(t=>t.toLowerCase()===String(q.chapter||'').toLowerCase())&&(q.topic_status==='matched'||q.topic_status==='related'||!q.topic_status);
   const outside=(q.topic_status==='outside'||q.topic_status==='unreadable')&&!String(q.chapter||'').trim();
-  return !(matched||outside)||requireFields.some(k=>!String(q[k]||'').trim());
+  return !(matched||outside)||requireFields.some(k=>!String(q[k]||'').trim())||F.quality(q).length>0;
  }
  function catalog(meta){
   return root.LedgerSyllabus?root.LedgerSyllabus.resolve(localStorage,meta.subject).topics:[];
@@ -150,7 +150,7 @@
    $('aiCurrentAnalysis').innerHTML=insights(data,meta.subject)+rankTable(data,meta.subject);
    if(!data.length)return;
    const b=requestSet();
-   $('copyAIRequest').textContent=b.allDone||b.remaining===data.length?'Copy all '+b.questions.length+' questions + JSON instructions':'Copy request for '+b.remaining+' unfinished questions';
+   $('copyAIRequest').textContent=b.allDone||b.remaining===data.length?'Copy all '+b.questions.length+' questions + JSON instructions':'Copy follow-up request for '+b.remaining+' missing or thin questions';
    $('debriefBatchStatus').textContent=b.allDone?'All questions are debriefed 🎉 Copy again only if you want to redo them.':
      'This one request covers '+b.questions.length+' question'+(b.questions.length===1?'':'s')+' ('+b.label+').';
   }
