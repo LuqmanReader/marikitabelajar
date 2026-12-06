@@ -407,6 +407,28 @@
   #claudeSyncPanel.ai-visible-panel .flow-path:first-of-type {border-left:8px solid #ffcf24;}
   #claudeSyncPanel.ai-visible-panel .flow-notice {border:3px solid #111;padding:12px;background:#ffefc2;}
   @media(max-width:600px){#claudeSyncPanel.ai-visible-panel{padding:14px;margin:16px 0;box-shadow:5px 5px 0 #111}}
+  /* Correction Builder */
+  .cb-panel{border:var(--line) solid var(--ink);background:var(--card);box-shadow:8px 8px 0 0 var(--ink);padding:18px;margin:0 0 28px;}
+  .cb-intro{font-size:13px;line-height:1.6;margin:0 0 14px;}
+  .cb-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:10px;}
+  .cb-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;}
+  .cb-field select,.cb-field input[type=file]{padding:9px 10px;border:3px solid var(--ink);font-family:inherit;font-size:12.5px;background:#fff;max-width:100%;}
+  .cb-source{font-size:12px;line-height:1.5;margin:6px 0 12px;}
+  .cb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;}
+  .cb-stat{padding:10px 12px;border:3px solid var(--ink);display:flex;flex-direction:column;gap:2px;font-size:11px;}
+  .cb-stat strong{font-size:24px;line-height:1;}
+  .cb-preview{max-height:220px;overflow:auto;margin:0 0 14px;padding:8px 8px 8px 28px;border:2px solid var(--ink);font-size:12.5px;line-height:1.7;}
+  .cb-preview:empty{display:none;}
+  .cb-ok{color:#1f7042;font-weight:800;}
+  .cb-missing{color:var(--red);font-weight:800;}
+  .cb-build{display:inline-block;width:100%;min-height:46px;padding:11px 16px;border:3px solid var(--ink);background:var(--yellow,#F5C518);color:var(--ink);font:900 13px/1.2 inherit;box-shadow:4px 4px 0 var(--ink);cursor:pointer;}
+  .cb-build:hover:not([disabled]){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);}
+  .cb-build[disabled]{opacity:.5;cursor:not-allowed;}
+  .cb-jump{margin:4px 0 14px;font-size:12px;}
+  .review-side .cb-panel{box-shadow:none;border-width:3px;padding:14px;margin:0;}
+  .review-side .cb-stat strong{font-size:20px;}
+  .review-side .cb-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .cb-result{font-size:13px;font-weight:700;margin:10px 0 0;}
 </style>
 <script src="subject-catalog.js"></script><script src="official-exam-registry.js?v=20261013-online-format-v1"></script><script src="acca-published-data.js?v=20261013-online-25-syllabi"></script><script src="syllabus-catalog.js?v=20261013-online-25-syllabi"></script>
 <script src="exam-model.js"></script>
@@ -417,11 +439,11 @@
 <script src="pdf-extraction-audit.js?v=20261113-evidence-gate1"></script><script src="revision-flow.js?v=20261206-json-extraction1"></script>
 <script src="answer-option-match.js?v=20261103-exact-correctness"></script>
 
-<script src="correction-pdf.js?v=20261206-correction-builder1"></script>
+<script src="correction-pdf.js?v=20261206-correction-builder2"></script><script src="correction-builder.js?v=20261206-correction-builder2"></script>
 <script src="debrief-workflow.js?v=20261113-evidence-gate1"></script>
 <link rel="stylesheet" href="site-nav.css?v=20261028-unifiedback">
 <link rel="stylesheet" href="ledgerpeer-theme.css?v=20261011">
-<link rel="stylesheet" href="debrief-layout.css?v=20261108-responsive3">
+<link rel="stylesheet" href="debrief-layout.css?v=20261206-correction-tab1">
 <script src="pdf-proof-store.js?v=1"></script>
 </head>
 <body>
@@ -472,11 +494,13 @@
         <button type="button" class="review-side-tab" role="tab" id="tabOverview" data-review-tab="overview" aria-controls="panelOverview" aria-selected="true">Overview</button>
         <button type="button" class="review-side-tab" role="tab" id="tabDebrief" data-review-tab="debrief" aria-controls="panelDebrief" aria-selected="false">JSON Debrief</button>
         <button type="button" class="review-side-tab" role="tab" id="tabPractice" data-review-tab="practice" aria-controls="panelPractice" aria-selected="false">Retry &amp; Confidence</button>
+        <button type="button" class="review-side-tab" role="tab" id="tabCorrection" data-review-tab="correction" aria-controls="panelCorrection" aria-selected="false">Correction PDF</button>
       </div>
       <div class="review-side-scroll">
         <section class="review-panel" id="panelOverview" role="tabpanel" aria-labelledby="tabOverview">
           <h2 class="review-panel-title">Attempt summary</h2>
           <p class="review-panel-subtext">Score and debrief progress stay visible without pushing questions down the page.</p>
+          <button type="button" class="cb-build cb-jump" data-open-correction>📄 Debrief done? Download your correction PDF</button>
   <div class="dash panel">
     <div class="stat correct"><div class="num" id="statCorrect">0</div><div class="lbl">Correct</div></div>
     <div class="stat incorrect"><div class="num" id="statIncorrect">0</div><div class="lbl">Incorrect</div></div>
@@ -505,6 +529,7 @@
           </div>
         </section>
         <section class="review-panel" id="panelDebrief" role="tabpanel" aria-labelledby="tabDebrief" hidden>
+          <button type="button" class="cb-build cb-jump" data-open-correction>📄 Debrief done? Download your correction PDF</button>
   <!-- AI section appears BEFORE optional confidence calibration. Visible static
        fallback prevents a missing script from silently hiding Gemini. -->
   <div id="claudeSyncPanel" class="flow-panel ai-visible-panel" role="region" aria-label="AI analysis and topic classification">
@@ -513,6 +538,10 @@
   </div>
 
 
+        </section>
+        <section class="review-panel" id="panelCorrection" role="tabpanel" aria-labelledby="tabCorrection" hidden>
+          <h2 class="review-panel-title">Correction PDF 📄</h2>
+          <div class="cb-panel" id="correctionBuilderHost"></div>
         </section>
         <section class="review-panel" id="panelPractice" role="tabpanel" aria-labelledby="tabPractice" hidden>
   <div class="learning-panel" id="learningTools">
@@ -992,6 +1021,11 @@
     // Initialize AI FIRST. A failure elsewhere on the review page must not
     // hide the debrief. Keep any error visible to the student, not the console only.
     var aiPanel=document.getElementById('claudeSyncPanel');
+    // Correction PDF for THIS attempt: every confirmed wrong answer beside its saved debrief.
+    if(window.LedgerPeerCorrectionBuilder){
+      try{LedgerPeerCorrectionBuilder.mount(document.getElementById('correctionBuilderHost'),{meta:META,questions:DATA});}
+      catch(e){console.error('Correction PDF builder could not open:',e);}
+    }
     if(window.LedgerPeerCorrectionPDF){
       var exportDetails=document.createElement('details');
       exportDetails.className='html-help';exportDetails.style.margin='14px 0';
@@ -1030,7 +1064,7 @@
 (function(){
   'use strict';
   var tabs=Array.from(document.querySelectorAll('[data-review-tab]'));
-  var panels={overview:document.getElementById('panelOverview'),debrief:document.getElementById('panelDebrief'),practice:document.getElementById('panelPractice')};
+  var panels={overview:document.getElementById('panelOverview'),debrief:document.getElementById('panelDebrief'),practice:document.getElementById('panelPractice'),correction:document.getElementById('panelCorrection')};
   function select(name){
     tabs.forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.reviewTab===name));b.tabIndex=b.dataset.reviewTab===name?0:-1;});
     Object.keys(panels).forEach(function(k){panels[k].hidden=k!==name;});
@@ -1042,7 +1076,8 @@
       e.preventDefault();var current=tabs.indexOf(b),next=(current+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;select(tabs[next].dataset.reviewTab);tabs[next].focus();
     });
   });
-  select('overview');
+  document.querySelectorAll('[data-open-correction]').forEach(function(b){b.addEventListener('click',function(){select('correction');var t=document.getElementById('tabCorrection');if(t)t.focus();});});
+  select(location.hash==='#correction'?'correction':'overview');
   document.querySelectorAll('[data-review-jump]').forEach(function(button){
     button.addEventListener('click',function(){
       var destination=button.dataset.reviewJump;
