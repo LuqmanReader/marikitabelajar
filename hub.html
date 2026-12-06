@@ -410,6 +410,22 @@
 .lp-quiz-targets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}
 .lp-quiz-targets a{font-size:11px;text-decoration:none;font-weight:800;border:2px solid #111;background:white;padding:8px 10px}
 .lp-quiz-targets a:hover{background:#f5c518}
+  /* Correction Builder */
+  .cb-panel{border:var(--line) solid var(--ink);background:var(--card);box-shadow:8px 8px 0 0 var(--ink);padding:18px;margin:0 0 28px;}
+  .cb-intro{font-size:13px;line-height:1.6;margin:0 0 14px;}
+  .cb-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:10px;}
+  .cb-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;}
+  .cb-field select,.cb-field input[type=file]{padding:9px 10px;border:3px solid var(--ink);font-family:inherit;font-size:12.5px;background:#fff;max-width:100%;}
+  .cb-source{font-size:12px;line-height:1.5;margin:6px 0 12px;}
+  .cb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px;}
+  .cb-stat{padding:10px 12px;border:3px solid var(--ink);display:flex;flex-direction:column;gap:2px;font-size:11px;}
+  .cb-stat strong{font-size:24px;line-height:1;}
+  .cb-preview{max-height:220px;overflow:auto;margin:0 0 14px;padding:8px 8px 8px 28px;border:2px solid var(--ink);font-size:12.5px;line-height:1.7;}
+  .cb-preview:empty{display:none;}
+  .cb-ok{color:#1f7042;font-weight:800;}
+  .cb-missing{color:var(--red);font-weight:800;}
+  .cb-build[disabled]{opacity:.5;cursor:not-allowed;}
+  .cb-result{font-size:13px;font-weight:700;margin:10px 0 0;}
 </style>
 <script src="subject-catalog.js"></script><script src="official-exam-registry.js?v=20261013-online-format-v1"></script><script src="acca-published-data.js?v=20261013-online-25-syllabi"></script><script src="syllabus-catalog.js?v=20261013-online-25-syllabi"></script>
 <script src="exam-model.js?v=20261105-edit-attempt-v1"></script>
@@ -471,6 +487,9 @@
   <div class="progress-tracker-grid" id="progressTrackerGrid"></div>
 
   <div id="sections"></div>
+
+  <div class="analysis-title" id="correctionBuilder"><h2>Correction Builder</h2><span class="tag">PDF report</span></div>
+  <section class="cb-panel" id="correctionBuilderHost" aria-labelledby="correctionBuilder"></section>
 
   <details id="tymbaflexPanel" class="lp-connected-revision">
     <summary>CONNECTED TYMBAFLEX REVISION <span>FA2 / MA2 · Courses, tutorials &amp; imported quiz reviews</span></summary>
@@ -1182,5 +1201,9 @@
 })();
 </script>
 <div id="toast"></div>
+<script src="pdf-extraction-audit.js?v=20261206-correction-builder1"></script>
+<script src="correction-pdf.js?v=20261206-correction-builder1"></script>
+<script src="correction-builder.js?v=20261206-correction-builder1"></script>
+<script>try{LedgerPeerCorrectionBuilder.mount(document.getElementById('correctionBuilderHost'));}catch(e){console.error('Correction builder could not open:',e);}</script>
 <script>PersonalHubAuth.addLockButton();</script></body>
 </html>

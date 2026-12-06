@@ -26,14 +26,58 @@
    .replace(/[\u00d7]/g,'x').replace(/[\u00f7]/g,'/')
    .replace(/[\u2265]/g,'>=').replace(/[\u2264]/g,'<=')
    .replace(/[\u2192]/g,'->').replace(/[\u00a3]/g,'GBP ')
-   .replace(/[\u20ac]/g,'EUR ').replace(/[\u2022]/g,'-')
+   .replace(/[\u20ac]/g,'EUR ').replace(/[\u2022\u00b7]/g,'-')
+   // Emoji in AI debriefs cannot be drawn with the standard PDF fonts: drop them, never print "?".
+   .replace(/[\p{Extended_Pictographic}\u200d\ufe0e\ufe0f]/gu,'').replace(/[\u{1F3FB}-\u{1F3FF}]/gu,'')
    .replace(/[^\x0a\x20-\x7e]/g,'?');
  }
  function filename(value){return String(value||'attempt').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'').slice(0,65)||'attempt';}
  function eligible(q){return q.is_correct!==true;}
- function questionsFor(questions,mode){
-  return (questions||[]).filter(q=>mode==='all'||eligible(q));
+ // Evidence-based answer state. "unresolved" means the reader could not prove
+ // what the student selected, so it is never reported as a wrong answer.
+ function answerState(q){
+  if(root.LedgerPeerPdfAudit&&typeof root.LedgerPeerPdfAudit.state==='function')return root.LedgerPeerPdfAudit.state(q);
+  return q&&q.answer_state||'unresolved';
  }
+ function isWrong(q){return !!q&&q.is_correct===false&&answerState(q)!=='unresolved';}
+ function chapterOf(q){return String(q&&q.chapter||'').trim();}
+ function byChapter(a,b){
+  const ca=chapterOf(a.source||a),cb=chapterOf(b.source||b);
+  if(!ca!==!cb)return ca?-1:1;
+  const c=ca.localeCompare(cb,undefined,{numeric:true});
+  return c||Number((a.source||a).qno)-Number((b.source||b).qno);
+ }
+ function questionsFor(questions,mode){
+  return (questions||[]).filter(q=>mode==='all'||(mode==='wrong'?isWrong(q):eligible(q)));
+ }
+ // Lays a personal-hub-debrief-v2 response over the saved attempt for this
+ // report only. Grades, answers and keys always come from the saved attempt.
+ const DEBRIEF_FIELDS=['chapter','topic_status','topic_confidence','topic_evidence','topic_reason','reasoning','calculation','justification','focus'];
+ function overlayDebrief(questions,debrief,meta){
+  let data=debrief;
+  if(typeof data==='string'){
+   try{data=JSON.parse(data);}catch(e){throw Error('This debrief is not valid JSON.');}
+  }
+  if(Array.isArray(data))data={questions:data};
+  if(!data||typeof data!=='object'||!Array.isArray(data.questions))throw Error('No "questions" list was found in this debrief.');
+  if(data.schema&&data.schema!=='personal-hub-debrief-v2')throw Error('Unsupported debrief format "'+data.schema+'". Expected personal-hub-debrief-v2.');
+  if(meta&&data.exam_id&&meta.id&&data.exam_id!==meta.id)throw Error('This debrief belongs to a different attempt ('+data.exam_id+').');
+  const byNo=new Map();
+  for(const item of data.questions){if(item&&item.qno!=null)byNo.set(String(item.qno),item);}
+  const known=new Set((questions||[]).map(q=>String(q.qno)));
+  const unknown=Array.from(byNo.keys()).filter(n=>!known.has(n));
+  let applied=0;
+  const merged=(questions||[]).map(q=>{
+   const item=byNo.get(String(q.qno));
+   if(!item)return q;
+   applied++;
+   const copy=Object.assign({},q);
+   for(const k of DEBRIEF_FIELDS)if(typeof item[k]==='string')copy[k]=item[k];
+   return copy;
+  });
+  return {questions:merged,applied,unknown};
+ }
+ function hasDebrief(q){return ['reasoning','calculation','justification','focus'].some(k=>typeof q[k]==='string'&&q[k].trim())||!!(q.debrief&&String(q.debrief).trim());}
  function storedNotes(key){
   try{const x=JSON.parse(root.localStorage.getItem(PREFIX+key)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch{return {};}
  }
@@ -48,10 +92,19 @@
    proposedAnswer:String(manual.proposedAnswer||'').trim(),
    complete:!!(workings||explanation||justification||notes||q.debrief)};
  }
- function compose(meta,questions,manual,mode,includeOriginal){
+ function compose(meta,questions,manual,mode,includeOriginal,options){
+  options=options||{};manual=manual||{};
   const rows=questionsFor(questions,mode).map(q=>correction(q,manual[String(q.qno)]||{}));
+  if(options.order==='chapter')rows.sort(byChapter);
   const missing=rows.filter(x=>!x.complete).map(x=>x.qno);
-  return {meta,rows,missing,draft:missing.length>0,includeOriginal:!!includeOriginal};
+  const plan={meta,rows,missing,draft:missing.length>0,includeOriginal:!!includeOriginal,mode};
+  if(mode==='wrong'){
+   // The report says which questions were left out and why, so nothing vanishes silently.
+   plan.report=true;
+   plan.unresolved=(questions||[]).filter(q=>q.is_correct===false&&answerState(q)==='unresolved').map(q=>q.qno);
+   plan.ungraded=(questions||[]).filter(q=>q.is_correct!==true&&q.is_correct!==false).map(q=>q.qno);
+  }
+  return plan;
  }
  function wrap(text,font,size,maxWidth){
   const lines=[];
@@ -138,7 +191,7 @@
    return y;
   }
   const cover=makePage();
-  cover.drawText('EXAM CORRECTIONS',{x:M,y:716,size:25,font:bold,color:ink});
+  cover.drawText(plan.report?'CORRECTION REPORT':'EXAM CORRECTIONS',{x:M,y:716,size:25,font:bold,color:ink});
   cover.drawRectangle({x:M,y:698,width:56,height:4,color:blue});
   let y=675;
   y=paragraph(cover,plan.meta.title||'Saved attempt',M,y,W,15,bold,ink,21)-12;
@@ -146,7 +199,8 @@
    'PAPER  '+(plan.meta.subject||'Not recorded'),
    'ASSESSMENT  '+(plan.meta.testType==='pre'?'Progress Test':plan.meta.testType==='mock'?'Mock Test':plan.meta.testType==='set'?'Chapter Set':plan.meta.testType||'Exam')+' '+(plan.meta.testNumber||''),
    'EXPORTED  '+new Date().toISOString().slice(0,10),
-   'QUESTIONS  '+plan.rows.length+'   |   INCOMPLETE  '+plan.missing.length]){
+   plan.report?'WRONG ANSWERS  '+plan.rows.length+'   |   WITHOUT DEBRIEF  '+plan.missing.length
+    :'QUESTIONS  '+plan.rows.length+'   |   INCOMPLETE  '+plan.missing.length]){
    y=paragraph(cover,entry,M,y,W,10,normal,ink,15)-9;
   }
   // Full-width cover scorecard replaces the unused whitespace. This is the
@@ -189,6 +243,61 @@
    :'This export includes text-based corrections; consult the source exam for figures.',M,y-127,W,9,normal,muted,13);
   if(!plan.rows.length)paragraph(cover,'No questions matched this export filter.',M,y-160,W,10,bold);
   footer(cover,1,'LEDGERPEER  |  STUDENT-PREPARED CORRECTIONS');
+  if(plan.report)overview();
+
+  // One-glance summary: topics to revisit, every wrong answer, and what was left out.
+  function overview(){
+   let p,yy;
+   function fresh(continued){
+    p=makePage();
+    p.drawText('AT A GLANCE'+(continued?'  |  CONTINUED':''),{x:M,y:767,size:continued?15:19,font:bold,color:ink});
+    p.drawLine({start:{x:M,y:752},end:{x:A4[0]-M,y:752},thickness:.8,color:border});
+    footer(p,0,'OVERVIEW  |  WRONG ANSWERS AND TOPICS TO REVISIT');
+    yy=730;
+   }
+   function need(h){if(yy-h<BOTTOM)fresh(true);}
+   function heading(text){need(40);p.drawText(text,{x:M,y:yy-12,size:10,font:bold,color:blue});yy-=26;}
+   fresh(false);
+   const counts=new Map();
+   for(const r of plan.rows){const c=chapterOf(r.source)||'Not tagged';counts.set(c,(counts.get(c)||0)+1);}
+   heading('TOPICS TO REVISIT');
+   if(!counts.size){p.drawText('No wrong answers in this attempt. Nice work!',{x:M,y:yy-10,size:10,font:normal,color:ink});yy-=22;}
+   for(const [c,n] of Array.from(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))){
+    need(16);
+    p.drawText(singleLine(c,normal,9.5,W-70),{x:M,y:yy-10,size:9.5,font:normal,color:ink});
+    const label=n+(n===1?' question':' questions');
+    p.drawText(label,{x:A4[0]-M-bold.widthOfTextAtSize(label,9.5),y:yy-10,size:9.5,font:bold,color:ink});
+    yy-=16;
+   }
+   yy-=10;
+   heading('EVERY WRONG ANSWER');
+   const cq=M,ct=M+38,ca=M+W*0.56,cc=M+W*0.78;
+   need(18);
+   for(const [x,t] of [[cq,'Q'],[ct,'TOPIC'],[ca,'YOUR ANSWER'],[cc,'ANSWER KEY']])p.drawText(t,{x,y:yy-10,size:7.8,font:bold,color:muted});
+   yy-=16;
+   for(const r of plan.rows){
+    const q=r.source;
+    need(16);
+    p.drawLine({start:{x:M,y:yy},end:{x:A4[0]-M,y:yy},thickness:.4,color:border});
+    p.drawText(pdfSafe(q.qno),{x:cq,y:yy-11,size:9,font:bold,color:ink});
+    p.drawText(singleLine(chapterOf(q)||'Not tagged',normal,8.5,ca-ct-8),{x:ct,y:yy-11,size:8.5,font:normal,color:ink});
+    p.drawText(singleLine(q.your_answer||(answerState(q)==='unanswered'?'Not answered':'Not captured'),normal,8.5,cc-ca-8),{x:ca,y:yy-11,size:8.5,font:normal,color:warning});
+    p.drawText(singleLine(q.correct_answer||'Not captured',normal,8.5,M+W-cc),{x:cc,y:yy-11,size:8.5,font:normal,color:L.rgb(.12,.44,.26)});
+    yy-=16;
+   }
+   const left=[];
+   if(plan.unresolved&&plan.unresolved.length)left.push('Unresolved answers (your selection could not be confirmed from the source): Q'+plan.unresolved.join(', Q')+'. These are not counted as wrong.');
+   if(plan.ungraded&&plan.ungraded.length)left.push('Not graded in the original result: Q'+plan.ungraded.join(', Q')+'.');
+   if(left.length){
+    yy-=14;
+    heading('LEFT OUT OF THIS REPORT');
+    for(const t of left){
+     const lines=wrap(t,normal,9,W);
+     need(lines.length*13+6);
+     yy=paragraph(p,t,M,yy-10,W,9,normal,muted,13)-6;
+    }
+   }
+  }
 
   function blocks(item){
    const q=item.source,result=[];
@@ -199,12 +308,22 @@
    if(q.information)add('QUESTION INFORMATION',q.information);
    const choices=(q.options||[]).map(o=>(o.checked?'[SELECTED] ':'[ ] ')+clean(o.text)).filter(Boolean);
    if(choices.length)add('ANSWER OPTIONS',choices.join('\n'));
-   result.push({type:'pair',left:'STUDENT ANSWER',leftValue:q.your_answer||'Not captured',
+   result.push({type:'pair',left:'STUDENT ANSWER',leftValue:q.your_answer||(answerState(q)==='unanswered'?'Not answered':'Not captured'),
     right:'RECORDED ANSWER KEY',rightValue:q.correct_answer||'Not captured'});
    if(item.proposedAnswer)add('PROPOSED CORRECTED ANSWER',item.proposedAnswer,'accent');
-   add('CORRECT METHOD AND CALCULATIONS',item.workings||'Workings not yet supplied.');
-   add('EXPLANATION / IDENTIFIED MISTAKE',item.explanation||q.debrief||'Explanation not yet supplied.');
-   if(item.justification)add('ADDITIONAL JUSTIFICATION',item.justification);
+   if(plan.report){
+    const topic=[chapterOf(q)||'Not tagged to a syllabus topic',
+     q.topic_status?'status: '+q.topic_status:'',q.topic_confidence?'confidence: '+q.topic_confidence:''].filter(Boolean).join('   |   ');
+    add('SYLLABUS TOPIC',topic,'accent');
+    if(q.topic_reason)add('WHY THIS TOPIC',q.topic_reason+(q.topic_evidence?'\nEvidence: "'+q.topic_evidence+'"':''));
+    add('REASONING',item.explanation||q.debrief||'Debrief reasoning not yet supplied.');
+    add('CALCULATION',item.workings||'Not supplied.');
+    if(item.justification)add('JUSTIFICATION',item.justification);
+   }else{
+    add('CORRECT METHOD AND CALCULATIONS',item.workings||'Workings not yet supplied.');
+    add('EXPLANATION / IDENTIFIED MISTAKE',item.explanation||q.debrief||'Explanation not yet supplied.');
+    if(item.justification)add('ADDITIONAL JUSTIFICATION',item.justification);
+   }
    if(item.notes)add('STUDENT NOTES',item.notes);
    if(q.focus)add('PRACTISE NEXT',q.focus);
    if(/<img\b|<svg\b|<canvas\b|\[Image unavailable/i.test(q.qtext||'')||q.visual_review_required)
@@ -442,6 +561,6 @@
   });
   anchor.parentNode.insertBefore(panel,anchor);
  }
- root.LedgerPeerCorrectionPDF={clean,pdfSafe,eligible,questionsFor,correction,compose,wrap,overallScore,generate,mount};
+ root.LedgerPeerCorrectionPDF={clean,pdfSafe,eligible,answerState,isWrong,hasDebrief,overlayDebrief,questionsFor,correction,compose,wrap,overallScore,generate,download,filename,mount};
  if(typeof module!=='undefined'&&module.exports)module.exports=root.LedgerPeerCorrectionPDF;
 })(typeof window!=='undefined'?window:globalThis);
