@@ -41,9 +41,38 @@
     return (hash>>>0).toString(16);
   }
   function parse(raw){
-    var text=String(raw||'').replace(/^\uFEFF/,'').trim();
-    if(text.startsWith('```')){var m=text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(!m)throw new Error('Paste one complete AI response block.');text=m[1];}
-    try{return JSON.parse(text);}catch(e){throw new Error('The response is incomplete or not valid JSON. Copy the whole AI response block, or choose its downloaded JSON file.');}
+    var text=String(raw||'').replace(/^\\uFEFF/,'').trim();
+    if(!text)throw new Error('The response field is empty. Paste the complete AI response first.');
+    function valid(value){
+      try{var parsed=JSON.parse(value);return parsed&&typeof parsed==='object'?parsed:null;}
+      catch(e){return null;}
+    }
+    var direct=valid(text);
+    if(direct)return direct;
+    // Accept JSON code fences even when ChatGPT adds prose around them.
+    var fence=/```(?:json)?\\s*([\\s\\S]*?)```/gi,match;
+    while((match=fence.exec(text))){var fenced=valid(match[1].trim());if(fenced)return fenced;}
+    // Find a balanced JSON object/array embedded in explanatory prose.
+    // Braces inside quoted strings are ignored, including escaped quotes.
+    for(var start=0;start<text.length;start++){
+      var first=text[start];if(first!=='{'&&first!=='[')continue;
+      var stack=[],inString=false,escaped=false;
+      for(var i=start;i<text.length;i++){
+        var ch=text[i];
+        if(inString){
+          if(escaped)escaped=false;else if(ch==='\\\\')escaped=true;else if(ch==='"')inString=false;
+          continue;
+        }
+        if(ch==='"'){inString=true;continue;}
+        if(ch==='{'||ch==='['){stack.push(ch);continue;}
+        if(ch==='}'||ch===']'){
+          var opening=stack.pop();
+          if(!opening||((opening==='{'&&ch!=='}')||(opening==='['&&ch!==']')))break;
+          if(!stack.length){var embedded=valid(text.slice(start,i+1));if(embedded)return embedded;break;}
+        }
+      }
+    }
+    throw new Error('Could not find a complete JSON object or array. Make sure the AI response includes the full JSON, not a truncated answer.');
   }
   function textField(value,name){if(typeof value!=='string'||value.length>24000)throw new Error(name+' must be text (up to 24,000 characters).');return value.trim();}
   function resolveApprovedTopic(input,allowed,paperCode){
