@@ -52,3 +52,10 @@ assert.deepEqual(grouped.rows.map(r=>r.qno),[6,2,4],'Grouped by topic, untagged 
  assert.equal(pdf.getPageCount(),5,'Cover + overview + one page per wrong answer');
  console.log('PASS: correction builder selects wrong answers only, overlays debriefs safely and builds the report PDF');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+// Attempts saved before capture tracking: a recorded answer counts as answered.
+{
+ const legacy={qno:7,qtext:'Old import',options:[{text:'A'},{text:'B'}],your_answer:'A',correct_answer:'B',is_correct:false};
+ assert.equal(E.isWrong(legacy),true,'Legacy recorded answer that was marked wrong is wrong');
+ assert.equal(E.isWrong({...legacy,your_answer:''}),false,'Legacy blank answer stays unresolved');
+ assert.equal(E.isWrong({...legacy,answer_capture_status:'not_captured'}),false,'Explicit not_captured stays unresolved');
+}
