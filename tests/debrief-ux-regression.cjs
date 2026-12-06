@@ -27,7 +27,7 @@ const response={schema:'personal-hub-debrief-v2',exam_id:meta.id,paper:subject,p
  attempt_signature:w.RevisionFlow.signature(sourceData),questions:[{
  qno:1,chapter:allowed[0],topic_status:'matched',topic_confidence:'high',
  topic_reason:'Official topic mapped to the tested task.',topic_evidence:'A cost estimation task',
- reasoning:'Explain the method.',calculation:'$30',justification:'Recorded answer stays unchanged.',focus:'Practice again.'
+ reasoning:'The question tests cost estimation. Identify the fixed and variable elements, apply the cost formula to the activity level given, and compare the result with each option before choosing.',calculation:'Fixed cost $10 + variable cost $20 = $30',justification:'The recorded correct answer is $30 because both cost elements are included. Choosing $25 leaves part of the variable cost out of the total.',focus:'Drill three fixed-plus-variable cost estimates from past questions.'
  }]};
 let copied='',applied=0;
 Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{
