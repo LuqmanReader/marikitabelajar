@@ -39,7 +39,11 @@
   if(root.LedgerPeerPdfAudit&&typeof root.LedgerPeerPdfAudit.state==='function')return root.LedgerPeerPdfAudit.state(q);
   return q&&q.answer_state||'unresolved';
  }
- function isWrong(q){return !!q&&q.is_correct===false&&answerState(q)!=='unresolved';}
+ // Attempts saved before answer-capture tracking have no answer_capture_status.
+ // A recorded answer there is the source's own record, so it counts as answered.
+ function legacyAnswered(q){return q.answer_capture_status==null&&!!String(q.your_answer||q.my_answer||'').replace(/<[^>]*>/g,'').trim();}
+ function isUnresolved(q){return answerState(q)==='unresolved'&&!legacyAnswered(q);}
+ function isWrong(q){return !!q&&q.is_correct===false&&!isUnresolved(q);}
  function chapterOf(q){return String(q&&q.chapter||'').trim();}
  function byChapter(a,b){
   const ca=chapterOf(a.source||a),cb=chapterOf(b.source||b);
@@ -101,7 +105,7 @@
   if(mode==='wrong'){
    // The report says which questions were left out and why, so nothing vanishes silently.
    plan.report=true;
-   plan.unresolved=(questions||[]).filter(q=>q.is_correct===false&&answerState(q)==='unresolved').map(q=>q.qno);
+   plan.unresolved=(questions||[]).filter(q=>q.is_correct===false&&isUnresolved(q)).map(q=>q.qno);
    plan.ungraded=(questions||[]).filter(q=>q.is_correct!==true&&q.is_correct!==false).map(q=>q.qno);
   }
   return plan;
