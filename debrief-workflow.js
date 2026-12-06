@@ -4,7 +4,7 @@
 (function(root){
  'use strict';
  const F=root.RevisionFlow, M=root.ChapterAnalysis;
- const requireFields=['reasoning','calculation','justification','focus','topic_reason'];
+ const requireFields=['reasoning','calculation','focus','topic_reason'];
  const escape=F.escape;
  function incomplete(q,meta){
   const allowed=catalog(meta);

@@ -55,25 +55,37 @@ expectError(cut.replace(/"chapter": "[^"]*"/,'"chapter": "Made up"'),/not in the
 // 8. Prompt: all questions in one request, compact HTML, strict output contract at the end.
 const prompt=F.prompt(meta,questions.slice(0,2),topics,questions);
 assert(!/BATCH/.test(prompt));
-assert(prompt.includes('exactly 2 question items'),'Self-check for a complete reply');
+assert(prompt.includes('exactly one item for each of these qno: [1,2]'),'Self-check for a complete reply');
 assert(!prompt.includes('&nbsp;')&&!prompt.includes('<strong>'),'Formatting noise is removed from the request');
 assert(prompt.includes('Question 1 about the trial balance.'));
-assert(prompt.includes('each once: [1,2]'));
-assert(prompt.lastIndexOf('OUTPUT FORMAT')>prompt.lastIndexOf('QUESTION DATA:'),'Output rules come last');
+assert(prompt.lastIndexOf('BEFORE YOU REPLY, CHECK')>prompt.lastIndexOf('QUESTION DATA:'),'Output checks come last');
 assert(prompt.includes('"attempt_signature":"'+F.signature(questions)+'"'),'Template carries the full-attempt signature');
 // 9. Thin or placeholder teaching is flagged so it is asked for again, never silently accepted as done.
 const numericQ={qno:9,qtext:'<p>Opening inventory $12,400, purchases $56,000, closing inventory $9,800. What is cost of sales?</p>',options:[],correct_answer:'$58,600'};
 const thinIssues=F.quality({...numericQ,reasoning:'See above.',calculation:'Not applicable',justification:'Correct.',focus:'Revise.'});
-for(const k of ['reasoning is a placeholder','calculation has no working','justification is too short','practice focus is too vague'])assert(thinIssues.includes(k),'missing issue '+k);
+for(const k of ['reasoning is a placeholder','calculation has no working','explanation is too short','practice focus is too vague'])assert(thinIssues.includes(k),'missing issue '+k);
 const rich={...numericQ,
  reasoning:'Cost of sales matches the cost of goods sold against revenue. Start from opening inventory, add purchases for the period, then deduct closing inventory still held at the year end.',
  calculation:'Opening inventory 12,400\n+ Purchases 56,000\n- Closing inventory 9,800\n= Cost of sales 58,600',
  justification:'$58,600 is right because closing inventory is deducted, not added. Adding it gives $78,200, and ignoring opening inventory gives $46,200, which are the two traps.',
  focus:'Do five cost of sales workings with inventory adjustments.'};
 assert.deepEqual(Array.from(F.quality(rich)),[]);
+assert(F.quality({...rich,calculation:'Cost of sales = 58,600'}).includes('calculation skips steps'));
+assert(F.quality({...rich,calculation:'12,400 + 56,000 - 9,800 = 48,600'}).includes('calculation does not reach the correct answer'));
+assert(!F.prompt(meta,questions,topics,questions).includes('"justification"'),'Prompt no longer asks for a separate justification');
+// Dates and exam years are not figures; a reasoned "no computation" sentence is accepted.
+const dated={...rich,qno:10,qtext:'<p>On 1 March 20X5 a lawyer wrote about a claim. At 31 December 2022, how should this be disclosed?</p>',options:[{text:'Provision'},{text:'Contingent liability'}],correct_answer:'Contingent liability',calculation:'Not applicable'};
+assert.deepEqual(Array.from(F.quality(dated)),[],'Dates do not demand a calculation');
+const classify={...numericQ,calculation:'Not applicable: the amounts are only classified between capital and revenue expenditure, nothing is computed.'};
+assert(!F.quality({...rich,...classify}).includes('calculation has no working'));
 r=F.review(full,questions,meta);
 assert(r.warnings.some(x=>/too thin to revise from: Q1/.test(x)),'Thin answers are reported on import');
 const fullPrompt=F.prompt(meta,questions,topics,questions);
-assert(fullPrompt.includes('TEACHING STANDARD')&&fullPrompt.includes('Never shorten explanations'),'Prompt asks for full teaching detail');
+assert(fullPrompt.includes('TEACHING STANDARD')&&fullPrompt.includes('Never cut explanations short'),'Prompt asks for full teaching detail');
+// Linked questions (e.g. Q39-Q41 using Q38's partnership scenario) carry the shared scenario.
+const lead={qno:38,is_correct:false,qtext:'<p>The following information relates to questions 38 to 40.</p><p>Arin and Bunny share profits equally. Net profit was $175,000.</p><p>What is total equity?</p>',options:[],your_answer:'1',correct_answer:'2',original_marks:0,original_max_marks:2};
+const linked=[lead,{...lead,qno:39,qtext:'<p>What will each partner receive as a share of residual profit?</p>'},{...lead,qno:40,qtext:'<p>What total profit will Arin receive?</p>'}];
+const followUp=F.prompt({...meta,id:'linked'},[linked[1]],topics,linked);
+assert(followUp.includes('"shared_scenario_from":"Q38"')&&followUp.includes('Net profit was $175,000'),'Follow-up for Q39 includes the Q38 scenario');
 assert(!/up to \d+ words/.test(fullPrompt),'No word caps on teaching fields');
 console.log('PASS: forgiving debrief JSON import (fences, smart quotes, commas, truncation, batches) with grading rules intact.');
