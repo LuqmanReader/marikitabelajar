@@ -63,14 +63,13 @@
        <button type="button" data-flow-step="results" aria-pressed="false">3 · Results</button>
      </nav>
     <section class="flow-path flow-stage" data-flow-stage="copy"><h3>Step 1 · Copy the question JSON request</h3>
-      <p>Click Copy, open ChatGPT, and paste it. LedgerPeer sends the questions in <strong>small batches</strong> so ChatGPT can finish the whole JSON without getting cut off. After you apply one batch, come back here for the next one. <strong>${meta.extractionPipeline&&meta.extractionPipeline.primarySource==='converted-html'?'The request uses the converted HTML text first. Attach the relevant page images or original PDF only where source verification is needed':isPdf?'Attach the original PDF for any missing or unclear source evidence':'Attach source images for figures that the copied text cannot include'}</strong>. Copied text does not transfer image pixels.</p>
-      <label class="flow-field">Questions per batch<select id="debriefBatchSize" aria-label="Questions per ChatGPT batch"><option value="5">5 · safest for long or table-heavy questions</option><option value="10" selected>10 · recommended</option><option value="15">15</option><option value="25">25</option><option value="all">All at once (may get cut off)</option></select></label>
+      <p>Click Copy, open ChatGPT, and paste it. One request holds <strong>all your questions</strong> in a compact form, and asks ChatGPT for short, strict JSON so the whole reply fits in one answer. <strong>${meta.extractionPipeline&&meta.extractionPipeline.primarySource==='converted-html'?'The request uses the converted HTML text first. Attach the relevant page images or original PDF only where source verification is needed':isPdf?'Attach the original PDF for any missing or unclear source evidence':'Attach source images for figures that the copied text cannot include'}</strong>. Copied text does not transfer image pixels.</p>
       <p id="debriefBatchStatus" class="flow-muted" role="status"></p>
       <div class="flow-actions"><button type="button" class="flow-button primary" id="copyAIRequest">Copy questions + JSON instructions</button><a class="flow-button secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><button type="button" class="flow-button secondary" id="downloadAIRequest">Download request .txt</button></div>
       <details><summary>View / manually copy your AI request</summary><textarea id="requestText" rows="7" readonly aria-label="Prepared request"></textarea></details>
     </section>
     <section class="flow-path flow-stage" data-flow-stage="response"><h3>Step 2 · Paste the completed JSON into LedgerPeer</h3>
-      <p>In ChatGPT, press <strong>Copy code</strong> on the JSON block and paste it below (or upload a saved <code>.json</code> / <code>.txt</code>). Extra text, code fences and curly quotes are cleaned up for you, and you can paste several batch replies together. LedgerPeer still checks question IDs, original marks and topic labels before saving anything.</p>
+      <p>In ChatGPT, press <strong>Copy code</strong> on the JSON block and paste it below (or upload a saved <code>.json</code> / <code>.txt</code>). Extra text, code fences and curly quotes are cleaned up for you, and if ChatGPT splits its answer you can paste both parts together. LedgerPeer still checks question IDs, original marks and topic labels before saving anything.</p>
       <div class="flow-actions"><a class="flow-button secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><button type="button" class="flow-button secondary" data-flow-return="copy">Back to request</button></div>
       <label class="flow-field">AI JSON response<textarea id="aiResponse" class="flow-response" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='Paste the complete JSON response here, starting with {'></textarea></label>
       <div class="flow-actions"><button type="button" class="flow-button secondary" id="pasteAIResponse">Paste from clipboard</button><button type="button" class="flow-button secondary" id="clearAIResponse">Clear draft</button></div>
@@ -140,33 +139,25 @@
   root.addEventListener('pagehide',writeDraft);
 
   function missing(){return data.filter(q=>incomplete(q,meta));}
-  const batchKey='ledgerpeer_debrief_batch_size_v1';
-  function batchSize(){
-   let v='10';try{v=localStorage.getItem(batchKey)||'10';}catch(e){}
-   return v==='all'?Infinity:Math.max(1,parseInt(v,10)||10);
-  }
-  function currentBatch(){
-   const pending=missing(),pool=pending.length?pending:data,setting=batchSize(),size=Math.min(setting,pool.length);
-   const total=setting===Infinity?1:Math.max(1,Math.ceil(data.length/setting)),done=data.length-pool.length;
-   const index=setting===Infinity?1:Math.min(total,Math.floor(done/setting)+1);
-   const questions=pool.slice(0,size);
-   const label=questions.length===1?'Q'+questions[0].qno:'Q'+questions[0].qno+'–Q'+questions[questions.length-1].qno;
-   return {questions,index,count:total,label,remaining:pool.length,allDone:!pending.length};
+  function requestSet(){
+   const pending=missing(),pool=pending.length?pending:data;
+   const label=pool.length===1?'Q'+pool[0].qno:'Q'+pool[0].qno+'–Q'+pool[pool.length-1].qno;
+   return {questions:pool,label,remaining:pending.length,allDone:!pending.length};
   }
   function updateInfo(){
    const left=missing();const info=M.summary(data,meta.subject);
    $('debriefProgress').textContent=data.length+' questions saved · '+(data.length-left.length)+' explained and classified · '+left.length+' pending · '+info.coverage.tagged+' approved topic tags for graphs · '+info.coverage.outside+' outside/unreadable.';
    $('aiCurrentAnalysis').innerHTML=insights(data,meta.subject)+rankTable(data,meta.subject);
    if(!data.length)return;
-   const b=currentBatch();
-   $('copyAIRequest').textContent=b.count>1?'Copy batch '+b.index+' of '+b.count+' ('+b.label+')':'Copy questions + JSON instructions ('+b.label+')';
-   $('debriefBatchStatus').textContent=b.allDone?'All questions are debriefed 🎉 Copy again only if you want to redo a batch.':
-     b.remaining+' question'+(b.remaining===1?'':'s')+' still to debrief. This request covers '+b.label+'.'+(b.remaining>b.questions.length?' Apply it, then come back for the next batch.':'');
+   const b=requestSet();
+   $('copyAIRequest').textContent=b.allDone||b.remaining===data.length?'Copy all '+b.questions.length+' questions + JSON instructions':'Copy request for '+b.remaining+' unfinished questions';
+   $('debriefBatchStatus').textContent=b.allDone?'All questions are debriefed 🎉 Copy again only if you want to redo them.':
+     'This one request covers '+b.questions.length+' question'+(b.questions.length===1?'':'s')+' ('+b.label+').';
   }
   function makePrompt(){
-    const b=currentBatch();
+    const b=requestSet();
     try{sessionStorage.setItem('ledgerpeer_debrief_batch_v1:'+meta.id,JSON.stringify(b.questions.map(q=>String(q.qno))));}catch(e){}
-    return F.prompt(meta,b.questions,catalog(meta),data,{batch:{index:b.index,count:b.count}});
+    return F.prompt(meta,b.questions,catalog(meta),data);
   }
   function fillPrompt(){
    const integrity=F.sourceIntegrity(data);
@@ -278,9 +269,6 @@
    });
    $('repairSyllabusActions').appendChild(btn);
   }
-  try{const savedSize=localStorage.getItem(batchKey);if(savedSize)$('debriefBatchSize').value=savedSize;}catch(e){}
-  if(!$('debriefBatchSize').value)$('debriefBatchSize').value='10';
-  $('debriefBatchSize').addEventListener('change',()=>{try{localStorage.setItem(batchKey,$('debriefBatchSize').value);}catch(e){}updateInfo();fillPrompt();});
   refreshInvalidTags();updateInfo();fillPrompt();
   if(!topicNames.length){
    $('copyAIRequest').disabled=true;
@@ -346,7 +334,7 @@
     let requested=[];try{requested=JSON.parse(sessionStorage.getItem('ledgerpeer_debrief_batch_v1:'+meta.id)||'[]');}catch(e){}
     const returned=new Set(staged.changed.map(q=>String(q.qno)));
     const left=staged.questions.filter(q=>(returned.has(String(q.qno))||requested.includes(String(q.qno)))&&incomplete(q,meta));
-    if(left.length&&!confirm(left.length+' question(s) from this batch still need topics or explanations. Save the finished ones now? LedgerPeer will put the rest in the next request.'))return;
+    if(left.length&&!confirm(left.length+' question(s) are missing or incomplete in this reply. Save the finished ones now? LedgerPeer will make a short follow-up request for only the missing ones.'))return;
     if(localStorage.getItem('tymba_exam_data:'+meta.id)!==expected)throw Error('The saved attempt changed in another tab. Reload before importing so you do not overwrite newer work.');
     const updated=staged.questions.map(q=>Object.assign({},q,{debrief:typeof q.debrief==='string'?F.sanitize(q.debrief):q.debrief}));
     F.save(localStorage,'tymba_exam_data:'+meta.id,updated);
@@ -359,7 +347,7 @@
     data=updated;expected=localStorage.getItem('tymba_exam_data:'+meta.id);
     updateInfo();fillPrompt();refreshInvalidTags();
     const pendingAfter=missing().length;
-    message('Saved '+staged.count+' question updates ✅'+(pendingAfter?' '+pendingAfter+' still to go: copy the next batch in Step 1.':' All questions are debriefed. Refreshing questions and topic graphs…'));
+    message('Saved '+staged.count+' question updates ✅'+(pendingAfter?' '+pendingAfter+' were missing from the reply: copy the follow-up request in Step 1 (it only contains those questions).':' All questions are debriefed. Refreshing questions and topic graphs…'));
     if(pendingAfter){$('debriefBatchStatus').textContent='Saved '+staged.count+' ✅ '+$('debriefBatchStatus').textContent;setStage('copy',true);}
     else setStage('results');
     onSaved(updated);
