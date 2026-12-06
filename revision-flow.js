@@ -150,18 +150,18 @@
       if(useful.length){
         var fixed=a?['Fixed small formatting problems in the AI reply (quotes, commas or line breaks).']:[];
         var merged=mergeBatches(useful);
-        if(merged)return {value:merged,notes:fixed.concat(['Merged '+useful.length+' pasted batches into one import.'])};
+        if(merged)return {value:merged,notes:fixed.concat(['Merged '+useful.length+' pasted JSON parts into one import.'])};
         return {value:useful[0],notes:fixed};
       }
     }
     var salvaged=salvageTruncated(repairJson(unfenced));
     if(salvaged&&salvaged.questions.length)
-      return {value:salvaged,notes:['The AI reply was cut off. Recovered '+salvaged.questions.length+' complete question'+(salvaged.questions.length===1?'':'s')+'. Copy the next batch to finish the rest.'],truncated:true};
+      return {value:salvaged,notes:['The AI reply was cut off. Recovered '+salvaged.questions.length+' complete question'+(salvaged.questions.length===1?'':'s')+'. Apply them, then copy the short follow-up request in Step 1 for the rest.'],truncated:true};
     if(fragment&&!salvaged)return {value:fragment,notes:[]};
     if(!/[{[]/.test(text))throw new Error('This reply has no JSON in it. ChatGPT answered in normal text. Ask it: "Return only the JSON code block from my request." Then paste that reply.');
-    if(salvaged)throw new Error('The AI reply was cut off before the first question finished. Pick a smaller batch size in Step 1, copy the request again and start a new ChatGPT chat.');
+    if(salvaged)throw new Error('The AI reply was cut off before the first question finished. In the same ChatGPT chat, ask: "Your JSON was cut off. Resend the complete JSON in one code block, keeping every field short." Then paste the new reply.');
     var opens=(text.match(/[{[]/g)||[]).length,closes=(text.match(/[}\]]/g)||[]).length;
-    if(opens>closes)throw new Error('The JSON is incomplete (it ends before it closes). ChatGPT probably stopped early. Use a smaller batch size in Step 1, or ask ChatGPT "Resend the full JSON in one code block".');
+    if(opens>closes)throw new Error('The JSON is incomplete (it ends before it closes), so ChatGPT stopped early. In the same chat, ask: "Your JSON was cut off. Resend the complete JSON in one code block, keeping every field short." Then paste the new reply.');
     var position='';
     try{JSON.parse(repairJson(unfenced.slice(unfenced.search(/[{[]/))));}catch(e){var m=String(e.message).match(/position (\d+)/);if(m)position=' near: "'+unfenced.slice(unfenced.search(/[{[]/)).slice(Math.max(0,+m[1]-30),+m[1]+30).replace(/\s+/g,' ')+'"';}
     throw new Error('The JSON has a formatting mistake'+position+'. Ask ChatGPT: "Your JSON is invalid. Resend it as one valid JSON code block." Then paste the new reply.');
@@ -386,9 +386,10 @@
       '## OUTPUT FORMAT (STRICT)',
       '- Reply with ONE ```json code block and nothing before or after it.',
       '- Start with the exact header below and include one item for each of these qno, in order, each once: '+JSON.stringify(qnos)+'.',
-      '- Keep it short so the whole reply fits: topic_reason, reasoning and justification up to 50 words each; calculation up to 40 words or "Not applicable"; focus up to 15 words; topic_evidence a short quote.',
+      '- The WHOLE reply must fit in ONE answer, so be brief: topic_reason, reasoning and justification up to 35 words each; calculation up to 30 words or "Not applicable"; focus up to 12 words; topic_evidence a quote of up to 12 words. One line per question; no pretty-printing or indentation.',
       '- Use straight double quotes only. Write any quote inside text as \\" and line breaks as \\n. No trailing commas, comments or Markdown inside values. Every value is a string except qno.',
-      '- If you run out of space, stop after the last COMPLETE question and close the JSON with ]} so it stays valid. Never leave half a question. LedgerPeer will request the rest.',
+      '- Before replying, check: the code block starts with { and ends with ]}, there are exactly '+qnos.length+' question items, and every qno above appears once.',
+      '- If you still run out of space, stop after the last COMPLETE question and close the JSON with ]} so it stays valid. Never leave half a question. LedgerPeer saves the finished ones and makes a short follow-up request for the rest.',
       'TEMPLATE (replace every <...>):',
       template
     ];

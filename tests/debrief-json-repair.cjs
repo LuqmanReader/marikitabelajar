@@ -39,7 +39,7 @@ assert(r.warnings.some(x=>/Partial response: 2 of 3/.test(x)));
 // 5. Several batch replies pasted together are merged.
 const b1=JSON.stringify({...head,questions:[item(1),item(2)]}),b2=JSON.stringify({...head,questions:[item(3)]});
 r=F.review('Batch 1\n```json\n'+b1+'\n```\nBatch 2\n```json\n'+b2+'\n```',questions,meta);
-assert.equal(r.count,3);assert(r.warnings.some(x=>/Merged 2 pasted batches/.test(x)));
+assert.equal(r.count,3);assert(r.warnings.some(x=>/Merged 2 pasted JSON parts/.test(x)));
 expectError(b1+b2.replace(meta.id,'other-exam'),/different attempts/);
 // 6. Clear next-step messages.
 expectError('   ',/response box is empty/);
@@ -52,9 +52,10 @@ r=F.review('```json\n'+tampered.slice(0,tampered.indexOf('"qno": 3')),questions,
 assert.equal(r.questions[1].is_correct,false);assert.equal(r.questions[1].original_marks,0);
 expectError('```json\n'+cut.replace(meta.id,'not-this-exam'),/another attempt/);
 expectError(cut.replace(/"chapter": "[^"]*"/,'"chapter": "Made up"'),/not in the approved syllabus/);
-// 8. Prompt: small batches, compact HTML, strict output contract at the end.
-const prompt=F.prompt(meta,questions.slice(0,2),topics,questions,{batch:{index:1,count:2}});
-assert.match(prompt,/BATCH 1 OF 2/);
+// 8. Prompt: all questions in one request, compact HTML, strict output contract at the end.
+const prompt=F.prompt(meta,questions.slice(0,2),topics,questions);
+assert(!/BATCH/.test(prompt));
+assert(prompt.includes('exactly 2 question items'),'Self-check for a complete reply');
 assert(!prompt.includes('&nbsp;')&&!prompt.includes('<strong>'),'Formatting noise is removed from the request');
 assert(prompt.includes('Question 1 about the trial balance.'));
 assert(prompt.includes('each once: [1,2]'));
